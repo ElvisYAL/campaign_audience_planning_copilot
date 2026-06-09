@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Audience Planning Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* 暖色調溫暖感覺 (Warm & Inviting Palette) */
+            --bg-warm: #faf6f0;
+            --accent-primary: #d96c4e; /* Terracotta / Warm Orange */
+            --accent-secondary: #d49a4e; /* Warm Gold */
+            --accent-tertiary: #b06d5b; /* Muted Warm Brown */
+            
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --shadow-color: rgba(138, 115, 95, 0.12);
+            
+            --text-main: #332d27; /* Dark espresso */
+            --text-muted: #7a6e62; /* Soft brown-grey */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-warm);
+            color: var(--text-main);
+            overflow-x: hidden;
+            height: 100vh;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* ---------------------------------
+           Background Animations (Soft Warm Glows)
+           --------------------------------- */
+        .bg-orbs {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            background: #faf6f0;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: float 25s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .orb-1 { width: 50vw; height: 50vw; background: #f2c94c; top: -10vh; left: -10vw; }
+        .orb-2 { width: 60vw; height: 60vw; background: #e07a5f; bottom: -20vh; right: -10vw; animation-delay: -5s; opacity: 0.2; }
+        .orb-3 { width: 40vw; height: 40vw; background: #f4a261; top: 20%; left: 30%; animation-delay: -10s; opacity: 0.15; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(3vw, 3vh) scale(1.05); }
+        }
+
+        /* ---------------------------------
+           Layout & Typography
+           --------------------------------- */
+        section {
+            min-height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 10%;
+            position: relative;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; color: var(--text-main); }
+        
+        .hero-title {
+            font-size: clamp(3rem, 6vw, 6rem);
+            font-weight: 900;
+            line-height: 1.1;
+            text-align: center;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            color: #2b2623;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            text-align: center;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+
+        .badge {
+            background: rgba(217, 108, 78, 0.1);
+            border: 1px solid rgba(217, 108, 78, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        /* ---------------------------------
+           Premium Components (Warm Glassmorphism)
+           --------------------------------- */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 20px 50px var(--shadow-color);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(138, 115, 95, 0.18);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .list-premium {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+        .list-premium li {
+            position: relative;
+            padding-left: 2rem;
+            margin-bottom: 1rem;
+            color: #5a5046;
+            line-height: 1.6;
+        }
+        .list-premium li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+        }
+
+        /* ---------------------------------
+           Agent Flow UI (Grid Version)
+           --------------------------------- */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: auto auto auto auto auto auto auto;
+            gap: 15px 10px;
+            align-items: center;
+            justify-items: center;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 2rem;
+        }
+        
+        .flow-node {
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.6) 100%);
+            border: 1px solid rgba(210, 190, 170, 0.6);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: default;
+            box-shadow: 0 5px 15px rgba(138, 115, 95, 0.05);
+        }
+        
+        .flow-node:hover {
+            background: var(--accent-primary);
+            color: #fff;
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 25px rgba(217, 108, 78, 0.25);
+            transform: scale(1.05);
+        }
+        
+        .flow-arrow {
+            color: #c4b9ad;
+            font-size: 1.5rem;
+        }
+
+        .node-highlight {
+            background: rgba(217, 108, 78, 0.1);
+            border-color: rgba(217, 108, 78, 0.4);
+            color: var(--accent-primary);
+        }
+
+        /* ---------------------------------
+           Code / UI Mockups (Keep dark for contrast, but warm dark)
+           --------------------------------- */
+        .mockup-window {
+            background: #2b2623;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(138, 115, 95, 0.2);
+        }
+        .mockup-header {
+            background: #211d1a;
+            padding: 12px 20px;
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .d-red { background: #ff5f56; } .d-yel { background: #ffbd2e; } .d-grn { background: #27c93f; }
+        .mockup-body {
+            padding: 24px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.9rem;
+            color: #d1c8c1;
+            line-height: 1.7;
+            overflow-x: auto;
+        }
+        .hl-keyword { color: #d49a4e; }
+        .hl-string { color: #9bc588; }
+        .hl-func { color: #6db3e8; }
+        .hl-comment { color: #8a7d72; font-style: italic; }
+
+        /* ---------------------------------
+           Scroll Reveal Animations
+           --------------------------------- */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.6;
+            color: var(--accent-primary);
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translate(-50%, 0); }
+            50% { transform: translate(-50%, 10px); }
+        }
+        
+        /* Agent Card Specifics */
+        .agent-desc {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+        .agent-contract {
+            background: rgba(255,255,255,0.7);
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #5a5046;
+            border: 1px solid rgba(210, 190, 170, 0.5);
+        }
+        .example-box {
+            background: rgba(0,0,0,0.03); 
+            padding: 15px 20px; 
+            border-radius: 12px; 
+            color: var(--text-main);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        /* ReAct Loop Specifics */
+        .react-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            width: 30%;
+        }
+        .react-node {
+            background: rgba(255,255,255,0.9);
+            border: 2px solid;
+            padding: 20px;
+            border-radius: 16px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(138, 115, 95, 0.1);
+            transition: all 0.3s ease;
+        }
+        .react-node:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(138, 115, 95, 0.15);
+        }
+        .react-title {
+            font-size: 1.5rem;
+            font-family: 'Outfit';
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .react-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Slide 1: Hero -->
+    <section>
+        <div class="badge reveal-up">Enterprise Architecture</div>
+        <h1 class="hero-title reveal-up delay-1">Campaign Audience<br><span class="gradient-text">Planning Copilot</span></h1>
+        <p class="subtitle reveal-up delay-2">超越單純的聊天機器人，打造具備商業當責與嚴謹狀態控管的企業級行銷代理系統。結合 LLM 推理與 Rule-based 穩定性的極致展現。</p>
+        
+        <div class="scroll-indicator">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+        </div>
+    </section>
+
+    <!-- Slide 2: LangGraph Flow -->
+    <section>
+        <h2 class="reveal-up" style="font-size: 2.5rem; margin-bottom: 1rem;">Agent <span class="gradient-text">Orchestration</span></h2>
+        <p class="subtitle reveal-up delay-1" style="margin-bottom: 3rem;">基於 LangGraph StateGraph 打造的長流程狀態調度</p>
+
+        <style>
+            .split-layout {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 3rem;
+                width: 100%;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+            .timeline-container {
+                position: relative;
+                padding-left: 2rem;
+            }
+            .timeline-container::before {
+                content: '';
+                position: absolute;
+                left: 7px;
+                top: 10px;
+                bottom: 10px;
+                width: 2px;
+                background: rgba(196, 152, 91, 0.3);
+            }
+            .timeline-item {
+                position: relative;
+                margin-bottom: 2rem;
+            }
+            .timeline-item:last-child { margin-bottom: 0; }
+            .timeline-dot {
+                position: absolute;
+                left: -2rem;
+                top: 0.35rem;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: #c4985b;
+                border: 3px solid #fff;
+                box-shadow: 0 0 0 3px rgba(196, 152, 91, 0.2);
+            }
+            .timeline-content strong {
+                color: var(--text-main);
+                font-size: 1.1rem;
+                display: block;
+                margin-bottom: 0.3rem;
+            }
+            .timeline-content p {
+                color: var(--text-muted);
+                font-size: 0.9rem;
+                margin: 0;
+            }
+            
+            .branch-card {
+                background: rgba(255, 255, 255, 0.85);
+                border: 1px solid rgba(210, 190, 170, 0.5);
+                border-radius: 12px;
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+                box-shadow: 0 4px 15px rgba(138, 115, 95, 0.05);
+            }
+            .branch-card:last-child { margin-bottom: 0; }
+            .branch-title {
+                font-family: 'Outfit', sans-serif;
+                font-size: 1.1rem;
+                font-weight: 700;
+                margin-bottom: 0.8rem;
+                display: block;
+            }
+            .branch-desc {
+                font-size: 0.9rem;
+                color: var(--text-muted);
+                margin: 0;
+                line-height: 1.6;
+            }
+            .branch-code {
+                font-family: monospace;
+                background: rgba(0,0,0,0.05);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 0.85rem;
+            }
+        </style>
+
+        <div class="split-layout reveal-up delay-2">
+            <!-- Left Column: Happy Path -->
+            <div class="glass-card" style="padding: 3rem 2.5rem;">
+                <h3 style="color: #c4985b; margin-bottom: 2.5rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(196, 152, 91, 0.2); font-size: 1.4rem;">主流程 (Happy Path)</h3>
+                
+                <div class="timeline-container">
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>IntakeHandoffAgent</strong><p>接收用戶輸入，判斷資料是否完整</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>BriefInterpretationSubagent</strong><p>解讀 campaign brief</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>HypothesisGenerationSubagent</strong><p>生成假設（目標受眾/策略方向）</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>EvidenceRetrievalSubagent</strong><p>抓取外部/內部證據支持假設</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>AudienceConstructionSubagent</strong><p>根據假設建構受眾規格</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>ViabilityEvaluationSubagent</strong><p>評估受眾可行性</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><strong>RecommendationSynthesisSubagent</strong><p>整合成最終推薦方案</p></div></div>
+                    <div class="timeline-item"><div class="timeline-dot" style="background: #7b9c6a; box-shadow: 0 0 0 3px rgba(123, 156, 106, 0.2);"></div><div class="timeline-content"><strong>FinalizeNode</strong><p>輸出最終結果</p></div></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Branching Logic -->
+            <div style="display: flex; flex-direction: column;">
+                <h3 style="color: var(--text-main); margin-bottom: 1.5rem; font-size: 1.4rem; padding-left: 1rem;">分支邏輯 (Branch Logic)</h3>
+                
+                <div class="branch-card" style="border-left: 4px solid #9c6a9c;">
+                    <span class="branch-title" style="color: #9c6a9c;">1. Intake 不完整 → 進入澄清迴圈</span>
+                    <p class="branch-desc">
+                        如果 <span class="branch-code">intake_complete=False</span>，進入 <strong>IntakeClarificationNode</strong>。<br>
+                        觸發 <span class="branch-code" style="color: #d96c4e; background: rgba(217, 108, 78, 0.1);">[INTERRUPT]</span> 等用戶補充資訊，完成後回到 IntakeHandoffAgent（迴圈直到完整）。
+                    </p>
+                </div>
+
+                <div class="branch-card" style="border-left: 4px solid #c46a6a;">
+                    <span class="branch-title" style="color: #c46a6a;">2. Viability 全部失敗 → Supervisor 介入</span>
+                    <p class="branch-desc" style="margin-bottom: 0.8rem;">
+                        無任何 viable/weak，交由 <strong>SupervisorDecision</strong>。<br>
+                        最多重試 3 次 (<span class="branch-code">loop_count < 3</span>)，視情況跳回：
+                    </p>
+                    <ul style="font-size: 0.85rem; color: var(--text-main); margin-left: 1.5rem; margin-bottom: 0;">
+                        <li><strong>HypothesisGenerationSubagent</strong> (重新生成假設)</li>
+                        <li><strong>EvidenceRetrievalSubagent</strong> (補充證據)</li>
+                        <li><strong>AudienceConstructionSubagent</strong> (重建受眾)</li>
+                        <li><strong>RecommendationSynthesisSubagent</strong> (強制結束，帶 uncertainty)</li>
+                    </ul>
+                </div>
+
+                <div class="branch-card" style="border-left: 4px solid #c4985b;">
+                    <span class="branch-title" style="color: #c4985b;">3. 需要人工審核 → HITL</span>
+                    <p class="branch-desc">
+                        若 <span class="branch-code">review_required=True</span>，停在 <strong>HITLReviewNode</strong>。<br>
+                        觸發 <span class="branch-code" style="color: #d96c4e; background: rgba(217, 108, 78, 0.1);">[INTERRUPT]</span> 等人工 approve/reject/edit。<br>
+                        <span style="color: #7b9c6a; font-weight: 600; display: inline-block; margin-top: 0.5rem;">• approved</span> → 進入 FinalizeNode。<br>
+                        <span style="color: #d96c4e; font-weight: 600;">• edited / rejected</span> → 回到 AudienceConstructionSubagent 重跑。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 1: Intake Handoff -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(156, 106, 156, 0.1); border-color: #9c6a9c; color: #8a528a;">1. Gemini Flash</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Intake Handoff Agent</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #9c6a9c;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">用戶輸入解析與把關</h3>
+                <p class="agent-desc">負責第一線承接用戶粗略的自然語言輸入，將其解析成包含 goal, market 等 6 項必填欄位的 Brief。<br>如果發現欄位缺失，它會直接中斷並觸發 <code>IntakeClarificationNode</code> 詢問用戶，直到資料完整才放行。</p>
+                <div class="agent-contract">
+                    <strong>掛載工具:</strong> <code>terminology_glossary</code> (正規化專有名詞)<br>
+                    <strong>寫入 State:</strong> <code>campaign_brief</code>, <code>missing_fields</code>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #9c6a9c; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Input (用戶第一句話)：</div>
+                    <div class="example-box" style="border-left: 4px solid #9c6a9c;">
+                        「幫我推銷新款高階電競滑鼠給買過鍵盤的人。」
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #9c6a9c;">↓ 欄位檢核與正規化 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (發現缺少 market 等資訊，觸發退回)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px;">
+                            <span class="hl-keyword">intake_complete</span>: <span class="hl-string">False</span><br>
+                            <span class="hl-keyword">missing_fields</span>: [<span class="hl-string">"market"</span>, <span class="hl-string">"timing"</span>]<br>
+                            <span class="hl-comment"># 系統將發起澄清迴圈，等待用戶補齊資訊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 2: Brief Interpretation -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(156, 106, 156, 0.1); border-color: #9c6a9c; color: #8a528a;">2. Gemini Flash</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Brief Interpretation Subagent</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #9c6a9c;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">需求解讀與策略定調</h3>
+                <p class="agent-desc">將完整但口語的 Brief，轉化為後續 Agent 能懂的「作戰計畫」。它會決定這是一檔什麼樣的活動 (planning_mode)，並列出需要哪些證據支持 (required_evidence_types)。</p>
+                <div class="agent-contract">
+                    <strong>掛載工具:</strong> <code>campaign_playbooks</code>, <code>market_constraints</code><br>
+                    <strong>寫入 State:</strong> <code>planning_context</code>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #9c6a9c; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Input (完整的 Brief)：</div>
+                    <div class="example-box" style="border-left: 4px solid #9c6a9c;">
+                        目標是提升滑鼠銷量，針對台灣市場，下週透過 EDM 發送給鍵盤買家。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #9c6a9c;">↓ 策略解析 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (生成作戰計畫 Context)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px;">
+                            <span class="hl-keyword">planning_mode</span>: <span class="hl-string">"cross_sell"</span><br>
+                            <span class="hl-keyword">required_evidence_types</span>: [<span class="hl-string">"bigquery_query"</span>, <span class="hl-string">"business_rule"</span>]<br>
+                            <span class="hl-keyword">key_risks_to_check</span>: [<span class="hl-string">"too_small"</span>, <span class="hl-string">"too_broad"</span>]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 3: Hypothesis Generation -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(106, 140, 186, 0.1); border-color: #6a8cba; color: #5375a0;">3. Gemini Pro</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Hypothesis Generation Subagent</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; width: 100%; max-width: 1300px; margin: 0 auto;">
+            <!-- Card 1: Description -->
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #6a8cba; padding: 1.5rem;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem; font-size: 1.1rem;">受眾假說與防呆指紋</h3>
+                <p class="agent-desc" style="font-size: 0.85rem; margin-bottom: 1rem;">負責擔任「大腦」發想潛在受眾。它具備兩種模式：首次生成多元假說，以及 <strong>Adjustment Mode (微調模式)</strong>。當 Supervisor 退回時，它不會瞎猜，而是單純放寬該假說的特定參數。</p>
+                <div class="agent-contract" style="font-size: 0.8rem; padding: 10px;">
+                    <strong>掛載:</strong> <code>business_rules</code>, <code>glossary</code><br>
+                    <strong>防呆:</strong> <code>family_fingerprint</code> 去重
+                </div>
+            </div>
+            
+            <!-- Card 2: Happy Path -->
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85); padding: 1.5rem;">
+                <h3 style="color: #6a8cba; margin-bottom: 1rem; font-size: 1.1rem;">🌟 Happy Path (首次生成)</h3>
+                
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;">Input (首次收到 Brief)：</div>
+                    <div class="example-box" style="border-left: 3px solid #6a8cba; font-size: 0.8rem; padding: 10px;">
+                        目標：交叉銷售高階滑鼠。<br>請發想 2-3 個多元假說。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 10px 0; color: #6a8cba; font-size: 0.8rem;">↓ 產出多種受眾假說 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;">Output (生成陣列)：</div>
+                    <div class="mockup-window" style="margin: 0;">
+                        <div class="mockup-header" style="padding: 5px 10px;"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 10px; font-size: 0.75rem;">
+                            <span class="hl-comment"># 假說 1：近期鍵盤買家</span><br>
+                            <span class="hl-keyword">fingerprint</span>: <span class="hl-string">"cross_sell|buyer_30d"</span><br><br>
+                            <span class="hl-comment"># 假說 2：高階電競筆電買家</span><br>
+                            <span class="hl-keyword">fingerprint</span>: <span class="hl-string">"cross_sell|laptop_buyer"</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Adjustment Mode -->
+            <div class="glass-card reveal-up delay-4" style="background: rgba(255,255,255,0.85); padding: 1.5rem;">
+                <h3 style="color: #d96c4e; margin-bottom: 1rem; font-size: 1.1rem;">⚠️ Adjustment (退回微調)</h3>
+                
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;">Input (Supervisor 退回)：</div>
+                    <div class="example-box" style="border-left: 3px solid #d96c4e; font-size: 0.8rem; padding: 10px;">
+                        「假說 1 失敗 (人數太少)。<br>指令：RELAX_FILTERS (放寬時間窗)。」
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 10px 0; color: #d96c4e; font-size: 0.8rem;">↓ 單純放寬時間參數 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px;">Output (生成單一微調假說)：</div>
+                    <div class="mockup-window" style="margin: 0;">
+                        <div class="mockup-header" style="padding: 5px 10px;"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 10px; font-size: 0.75rem;">
+                            <span class="hl-keyword">description</span>: <span class="hl-string">"放寬至 90 天..."</span><br>
+                            <span class="hl-comment"># 產生全新指紋避免衝突</span><br>
+                            <span class="hl-keyword">fingerprint</span>: <span class="hl-string">"cross_sell|buyer_90d"</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 4: Evidence Retrieval -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(123, 156, 106, 0.1); border-color: #7b9c6a; color: #628251;">4. Gemini Pro</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Evidence Retrieval Subagent</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #7b9c6a;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">自主查證與工具調用</h3>
+                <p class="agent-desc">負責回答：「這假說有證據支持嗎？」<br>這是一個獨立的 <strong>ReAct Loop</strong>，Agent 會自主思考需要什麼資料，並實際呼叫 SQL 工具查詢 BigQuery 來佐證假說。</p>
+                <div class="agent-contract">
+                    <strong>寫入:</strong> <code>evidence_pool</code><br>
+                    <strong>終止條件:</strong> 證據力達標，或工具連續報錯強制中斷。
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85); display: flex; flex-direction: column; justify-content: center;">
+                <h3 style="color: #7b9c6a; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 ReAct Loop 實際情境</h3>
+                
+                <div style="position: relative; padding-left: 20px; border-left: 2px dashed #7b9c6a;">
+                    <!-- Iteration 1 -->
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong style="color: #9c6a9c;">Thought 1 (思考):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main);">「先看看過去 30 天買過鍵盤的人數夠不夠。」</span>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong style="color: #6a8cba;">Action 1 (行動):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main); font-family: monospace; background: rgba(0,0,0,0.05); padding: 3px 6px; border-radius: 4px;">run_audience_query(category='keyboard', days=30)</span>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <strong style="color: #7b9c6a;">Observation 1 (觀察):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main);">「結果只有 2,000 人。人數太少未達門檻，我需要放寬條件。」</span>
+                    </div>
+
+                    <!-- Iteration 2 -->
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong style="color: #9c6a9c;">Thought 2 (思考):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main);">「我應該把時間條件放寬到 90 天，再查一次。」</span>
+                    </div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <strong style="color: #6a8cba;">Action 2 (行動):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main); font-family: monospace; background: rgba(0,0,0,0.05); padding: 3px 6px; border-radius: 4px;">run_audience_query(category='keyboard', days=90)</span>
+                    </div>
+                    <div>
+                        <strong style="color: #7b9c6a;">Observation 2 (觀察):</strong><br>
+                        <span style="font-size: 0.85rem; color: var(--text-main);">「人數回傳為 45,000 人。證據充足，結束查證迴圈！」</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 5: Audience Construction -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(196, 152, 91, 0.1); border-color: #c4985b; color: #a87e43;">5. Gemini Pro</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Audience Construction Subagent</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #c4985b;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">規格標準化與強制約束</h3>
+                <p class="agent-desc">作為系統的「防呆法務」，它負責將散落的資訊收斂為精準的 <strong>JSON 規格 (Audience Specs)</strong>。<br>最重要的是，它會強制掛載全域商業限制 (如黑名單)，確保輸出的受眾名單 100% 合規。</p>
+                <div class="agent-contract">
+                    <strong>掛載工具:</strong> <code>business_rules</code>, <code>market_constraints</code><br>
+                    <strong>寫入:</strong> <code>audience_specs</code> (包含 exclusions_applied)
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #c4985b; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Input (收到假說、證據與退回指令)：</div>
+                    <div class="example-box" style="border-left: 4px solid #c4985b; font-size: 0.85rem;">
+                        假說：鍵盤升級客群 (45,000人)。<br>
+                        指令：<code>RELAX_EXCLUSIONS</code> (依據 Supervisor 判斷需微調約束)。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #c4985b;">↓ 生成標準化 JSON 規格 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (嚴謹 Schema 與強制約束)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px; font-size: 0.8rem;">
+                            <span class="hl-keyword">"audience_id"</span>: <span class="hl-string">"aud_f9a8"</span>,<br>
+                            <span class="hl-keyword">"structured_filters"</span>: {<br>
+                            &nbsp;&nbsp;<span class="hl-keyword">"include"</span>: [{<span class="hl-keyword">"type"</span>: <span class="hl-string">"product"</span>, <span class="hl-keyword">"value"</span>: <span class="hl-string">"keyboard"</span>}]<br>
+                            },<br>
+                            <span class="hl-comment">// 強制掛載全域商業法規限制</span><br>
+                            <span class="hl-keyword">"exclusions_applied"</span>: [<br>
+                            &nbsp;&nbsp;<span class="hl-string">"global_opt_out_list"</span>, <span class="hl-comment">// 拒絕行銷名單</span><br>
+                            &nbsp;&nbsp;<span class="hl-string">"underage_protection_rule"</span> <span class="hl-comment">// 未成年保護</span><br>
+                            ]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 6: Viability Evaluation -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(196, 106, 106, 0.1); border-color: #c46a6a; color: #a85151;">6. Hybrid (Rule + LLM)</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Viability Evaluation Subagent</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #c46a6a;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">可行性把關與退回</h3>
+                <p class="agent-desc">系統的絕對守門員。採用 <strong>Hybrid (混合式)</strong> 架構：<br>1. 先用 Python 寫死的 Hard Gates 判定門檻 (人數 &lt; 100 必死)。<br>2. 再交由 Gemini Pro 撰寫細膩的風險評估與改善建議。<br>LLM 絕對不能推翻寫死的 Status 狀態。</p>
+                <div class="agent-contract">
+                    <strong>狀態判定:</strong> <code>viable</code> / <code>weak</code> / <code>not_viable</code><br>
+                    <strong>退回機制:</strong> 全不合格則觸發 <code>needs_replan = True</code>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #c46a6a; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Input (預估人數與系統門檻)：</div>
+                    <div class="example-box" style="border-left: 4px solid #c46a6a;">
+                        SQL 試算人數：45,000 人。<br>
+                        系統門檻設定：100 人太少，15 萬人太廣。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #c46a6a;">↓ 混合邏輯判斷 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (評估結論)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px;">
+                            <span class="hl-keyword">status</span>: <span class="hl-string">"viable"</span> <span class="hl-comment"># Python 寫死判定</span><br>
+                            <span class="hl-keyword">uncertainty</span>: <span class="hl-string">"low"</span> <span class="hl-comment"># LLM 判斷</span><br>
+                            <span class="hl-keyword">recommendation</span>: <span class="hl-string">"預估受眾落在健康區間 (45k)，且具備充足證據支持，建議採納。"</span> <span class="hl-comment"># LLM 潤飾</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 7: Recommendation Synthesis -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(217, 108, 78, 0.1); border-color: #d96c4e; color: #c45b46;">7. Gemini Flash</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">Recommendation Synthesis</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #d96c4e;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">最終總結與審查包裝</h3>
+                <p class="agent-desc">將所有合格 (viable/weak) 的受眾選項打包，整理出人類好讀、具備商業說服力的最終提案。<br><strong>強制規則：</strong>每次成功執行都會強制設定 <code>review_required = True</code>，絕不允許全自動跳過人類。</p>
+                <div class="agent-contract">
+                    <strong>寫入:</strong> <code>final_recommendation</code><br>
+                    <strong>觸發:</strong> <code>review_required = True</code>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #d96c4e; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Input (多個 Viable 受眾)：</div>
+                    <div class="example-box" style="border-left: 4px solid #d96c4e;">
+                        包含「鍵盤升級客群 (45k)」與相關證據。
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #d96c4e;">↓ 產出最終結構化提案 ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (Review Bundle 封包)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px; font-size: 0.85rem;">
+                            <span class="hl-keyword">"primary_recommendation"</span>: <span class="hl-string">"鎖定過去 90 天鍵盤買家。"</span>,<br>
+                            <span class="hl-keyword">"why_selected"</span>: [<span class="hl-string">"高轉換率"</span>, <span class="hl-string">"數據充足"</span>],<br>
+                            <span class="hl-keyword">"risks"</span>: [<span class="hl-string">"開信率可能較低"</span>],<br>
+                            <span class="hl-keyword">"fallback_options"</span>: [<span class="hl-string">"放寬至所有周邊買家"</span>]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AGENT 8: HITL & Finalize -->
+    <section>
+        <div class="badge reveal-up" style="background: rgba(106, 156, 120, 0.1); border-color: #6a9c78; color: #497856;">8. Core Node</div>
+        <h2 class="reveal-up delay-1" style="font-size: 2.5rem; margin-bottom: 3rem;">HITL Review & Finalize Node</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-2" style="border-top: 4px solid #6a9c78;">
+                <h3 style="color: var(--text-main); margin-bottom: 1rem;">人機協作與最終匯出</h3>
+                <p class="agent-desc">這裡是 LangGraph 的 <code>[INTERRUPT]</code> 中斷點。流程會在此暫停，等待人類行銷人員審核。<br>若人類核准，則進入 <strong>Finalize Node</strong> 匯出結果；若人類修改條件 (Edited)，則會退回上游的 Audience Construction 重新跑限制檢查。</p>
+                <div class="agent-contract">
+                    <strong>人類回覆:</strong> <code>approved</code> / <code>edited</code> / <code>rejected</code>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-3" style="background: rgba(255,255,255,0.85);">
+                <h3 style="color: #6a9c78; margin-bottom: 1.5rem; font-size: 1.2rem;">🌟 實際情境範例</h3>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Frontend UI (等待人類介入)：</div>
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="padding: 15px; font-family: 'Inter', sans-serif; background: #fff; color: #333;">
+                            <h4 style="margin-bottom: 10px;">🎯 行銷提案審核</h4>
+                            <p style="font-size: 0.85rem; margin-bottom: 10px;">建議受眾：過去 90 天鍵盤買家 (45,000 人)</p>
+                            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                <button style="background: #7b9c6a; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Approve</button>
+                                <button style="background: #d96c4e; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Edit Scope</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin: 15px 0; color: #6a9c78;">↓ 人類點擊 Approve ↓</div>
+
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">Output (FinalizeNode 匯出)：</div>
+                    <div class="example-box" style="border-left: 4px solid #6a9c78;">
+                        系統狀態鎖定 (Locked)。產出最終 Target Payload 供推播系統使用，旅程結束。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Slide: Hybrid Supervisor -->
+    <section>
+        <h2 class="reveal-up" style="font-size: 2.5rem; margin-bottom: 3rem;">The <span class="gradient-text">Hybrid</span> Supervisor</h2>
+        
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-1">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: #2b2623;">
+                    <span style="font-size: 2rem;">🧠</span> LLM (大腦：策略層)
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">處理需要語意理解與洞察的決策。</p>
+                <div class="mockup-window">
+                    <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                    <div class="mockup-body">
+                        <span class="hl-comment">// 分析失敗原因並擬定策略</span><br>
+                        <span class="hl-keyword">if</span> (replan_reason == <span class="hl-string">"constraint_failure"</span>) {<br>
+                        &nbsp;&nbsp;<span class="hl-func">generate_strategy</span>(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="hl-string">"受眾太小，建議將排除條件從 30 天放寬至 90 天。"</span><br>
+                        &nbsp;&nbsp;);<br>
+                        }
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card reveal-up delay-2">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: #2b2623;">
+                    <span style="font-size: 2rem;">🤖</span> Rule-based (手腳：控制層)
+                </h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">處理需要絕對穩定性與防呆的邏輯。</p>
+                <div class="mockup-window">
+                    <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                    <div class="mockup-body">
+                        <span class="hl-comment"># 強制控制，避免死迴圈</span><br>
+                        <span class="hl-keyword">if</span> state.loop_count >= MAX_REPLAN:<br>
+                        &nbsp;&nbsp;<span class="hl-keyword">return</span> <span class="hl-string">"RecommendationSynthesis"</span><br><br>
+                        <span class="hl-comment"># 硬性路由</span><br>
+                        <span class="hl-keyword">if</span> <span class="hl-string">"insufficient_evidence"</span> <span class="hl-keyword">in</span> reasons:<br>
+                        &nbsp;&nbsp;<span class="hl-keyword">return</span> <span class="hl-string">"EvidenceRetrieval"</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide: Fingerprint Dedup -->
+    <section>
+        <h2 class="reveal-up" style="font-size: 2.5rem; margin-bottom: 1rem;"><span class="gradient-text">Fingerprint</span> 防呆機制</h2>
+        <p class="subtitle reveal-up delay-1" style="margin-bottom: 3rem;">透過結構化約束與正規化，破解 LLM 「換句話說」的幻覺。</p>
+
+        <div class="glass-card reveal-up delay-2" style="max-width: 900px;">
+            <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h4 style="margin-bottom: 1rem; color: #2b2623;">防禦 LLM 的鬼打牆</h4>
+                    <ul class="list-premium">
+                        <li><strong>Enum 限制：</strong> Pydantic 強制 LLM 從給定選項中挑選 <code>hypothesis_family</code>。</li>
+                        <li><strong>單位正規化：</strong> Prompt 要求將「上一季」等語意時間強制轉換為 <code>90d</code>。</li>
+                        <li><strong>Python 組裝：</strong> 後端程式碼精準拼接出不可偽造的指紋字串。</li>
+                    </ul>
+                </div>
+                <div style="flex: 1; min-width: 300px;">
+                    <div class="mockup-window">
+                        <div class="mockup-header"><div class="dot d-red"></div><div class="dot d-yel"></div><div class="dot d-grn"></div></div>
+                        <div class="mockup-body" style="font-size: 0.8rem;">
+                            <span class="hl-comment"># Attempt 1: "Target recent gaming mouse buyers"</span><br>
+                            FP1 = <span class="hl-string">"product_based|mouse|buyer_90d|none"</span><br><br>
+                            <span class="hl-comment"># Attempt 2: "Target esports pointing device enthusiasts from last quarter"</span><br>
+                            FP2 = <span class="hl-string">"product_based|mouse|buyer_90d|none"</span><br><br>
+                            <span class="hl-keyword">if</span> FP2 <span class="hl-keyword">in</span> existing_fingerprints:<br>
+                            &nbsp;&nbsp;<span class="hl-func">reject_and_force_replan</span>() <span class="hl-comment"># 秒速攔截！</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide: HITL Patch Policy -->
+    <section>
+        <h2 class="reveal-up" style="font-size: 2.5rem; margin-bottom: 1rem;">動態路由：<span class="gradient-text">Review Patching</span></h2>
+        <p class="subtitle reveal-up delay-1" style="margin-bottom: 3rem;">當行銷人員 (HITL) 修改了提案，系統的優雅退回機制。</p>
+
+        <div class="grid-2">
+            <div class="glass-card reveal-up delay-1" style="border-left: 4px solid var(--accent-secondary);">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Minor Patch (條件微調)</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">例如：行銷人員將受眾排除條件從 7 天改為 14 天。</p>
+                <div class="badge" style="background: rgba(212, 154, 78, 0.15); border: none; color: #a87e43;">Action: Rerun Audience Construction</div>
+                <p style="font-size: 0.85rem; color: #5a5046;">系統退回建構節點，重新產生 SQL，並向 BigQuery 重新要求一次預估人數，最後生成新版 Review Bundle。</p>
+            </div>
+            
+            <div class="glass-card reveal-up delay-2" style="border-left: 4px solid var(--accent-primary);">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Major Patch (邏輯大改)</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">例如：行銷人員徹底更換了目標推廣商品。</p>
+                <div class="badge" style="background: rgba(217, 108, 78, 0.15); border: none; color: var(--accent-primary);">Action: Rerun Hypothesis / Evidence</div>
+                <p style="font-size: 0.85rem; color: #5a5046;">Supervisor 介入，將系統大幅退回源頭節點，要求 AI 重新搜尋該新商品的相關證據與數據，確保邏輯鏈完整。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide: Closing -->
+    <section>
+        <div class="badge reveal-up">Architecture Complete</div>
+        <h2 class="hero-title reveal-up delay-1" style="font-size: 4rem;">Empowering Marketers,<br><span class="gradient-text">Safely.</span></h2>
+        <p class="subtitle reveal-up delay-2" style="margin-bottom: 2rem;">透過嚴謹的軟體工程架構，將 LLM 的不確定性轉化為企業級的生產力。</p>
+        
+        <div class="reveal-up delay-3" style="margin-top: 2rem; display: flex; gap: 20px;">
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: var(--accent-primary);">Q</div>
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: var(--accent-primary);">&</div>
+            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--glass-bg); border: 1px solid var(--glass-border); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; color: var(--accent-primary);">A</div>
+        </div>
+    </section>
+
+    <!-- Script for Scroll Reveal Animations -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    } else {
+                        // Optional: remove class to re-animate when scrolling back
+                        entry.target.classList.remove('active');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal-up').forEach(element => {
+                observer.observe(element);
+            });
+        });
+    </script>
+</body>
+</html>
